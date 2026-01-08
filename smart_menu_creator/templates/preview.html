@@ -1,0 +1,419 @@
+<!-- templates/preview.html -->
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Preview - {{ menu.title }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family={{ menu.font_family|urlencode }}:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: '{{ menu.font_family }}', sans-serif;
+            background: #f5f5f5;
+            color: {{ menu.text_color }};
+        }
+        
+        .preview-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: {{ menu.bg_color }};
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .menu-title {
+            font-size: 3rem;
+            color: {{ menu.accent_color }};
+            margin-bottom: 10px;
+        }
+        
+        .restaurant-name {
+            font-size: 1.5rem;
+            color: {{ menu.text_color }};
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .menu-description {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 40px;
+        }
+        
+        .controls-sidebar {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+        }
+        
+        .menu-preview {
+            background: {{ menu.bg_color }};
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            min-height: 800px;
+        }
+        
+        .category-section {
+            margin-bottom: {{ menu.spacing }}px;
+        }
+        
+        .category-title {
+            color: {{ menu.accent_color }};
+            font-size: 1.8rem;
+            border-bottom: 3px solid {{ menu.accent_color }};
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 15px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .item-description {
+            color: {{ menu.text_color }};
+            opacity: 0.7;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .item-price {
+            color: {{ menu.accent_color }};
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-left: 20px;
+        }
+        
+        .download-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .download-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 15px;
+            background: white;
+            border: 2px solid {{ menu.accent_color }};
+            border-radius: 10px;
+            color: {{ menu.accent_color }};
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .download-btn:hover {
+            background: {{ menu.accent_color }};
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .btn-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .btn-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .customize-section {
+            margin-top: 30px;
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .color-option.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .back-btn:hover {
+            color: {{ menu.accent_color }};
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="preview-container">
+    <a href="{% url 'home' %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Templates
+    </a>
+    
+    <div class="header">
+        <h1 class="menu-title">{{ menu.title }}</h1>
+        {% if menu.restaurant_name %}
+        <p class="restaurant-name">{{ menu.restaurant_name }}</p>
+        {% endif %}
+        {% if menu.description %}
+        <p class="menu-description">{{ menu.description }}</p>
+        {% endif %}
+    </div>
+    
+    <div class="content">
+        <!-- Controls Sidebar -->
+        <div class="controls-sidebar">
+            <h3><i class="fas fa-download"></i> Download Options</h3>
+            <div class="download-options">
+                <a href="{% url 'download_pdf' menu.id %}" class="download-btn" target="_blank">
+                    <i class="fas fa-file-pdf btn-icon"></i>
+                    <span class="btn-text">PDF</span>
+                </a>
+                
+                <a href="{% url 'download_image' menu.id %}" class="download-btn" target="_blank">
+                    <i class="fas fa-image btn-icon"></i>
+                    <span class="btn-text">PNG Image</span>
+                </a>
+                
+                <button class="download-btn" onclick="window.print()">
+                    <i class="fas fa-print btn-icon"></i>
+                    <span class="btn-text">Print</span>
+                </button>
+                
+                <button class="download-btn" onclick="shareMenu()">
+                    <i class="fas fa-share-alt btn-icon"></i>
+                    <span class="btn-text">Share</span>
+                </button>
+            </div>
+            
+            <!-- Quick Customization -->
+            <div class="customize-section">
+                <h3><i class="fas fa-palette"></i> Quick Customize</h3>
+                <p>Change colors:</p>
+                <div class="color-picker">
+                    <div class="color-option active" style="background: {{ menu.bg_color }};" 
+                         onclick="changeColor('bg_color', '{{ menu.bg_color }}')" 
+                         title="Background"></div>
+                    <div class="color-option" style="background: {{ menu.text_color }};" 
+                         onclick="changeColor('text_color', '{{ menu.text_color }}')" 
+                         title="Text"></div>
+                    <div class="color-option" style="background: {{ menu.accent_color }};" 
+                         onclick="changeColor('accent_color', '{{ menu.accent_color }}')" 
+                         title="Accent"></div>
+                </div>
+                
+                <p style="margin-top: 15px;">Preset color schemes:</p>
+                <div class="color-picker">
+                    <div class="color-option" style="background: #F8F5E6;" 
+                         onclick="applyPreset('#F8F5E6', '#3C2F2F', '#D4AF37')" 
+                         title="Classic Gold"></div>
+                    <div class="color-option" style="background: #1A1A1A;" 
+                         onclick="applyPreset('#1A1A1A', '#FFFFFF', '#FF6B6B')" 
+                         title="Dark Red"></div>
+                    <div class="color-option" style="background: #FFFFFF;" 
+                         onclick="applyPreset('#FFFFFF', '#333333', '#4CAF50')" 
+                         title="Modern Green"></div>
+                    <div class="color-option" style="background: #FFF9F0;" 
+                         onclick="applyPreset('#FFF9F0', '#5D4037', '#A1887F')" 
+                         title="Cafe Brown"></div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <p><small><i class="fas fa-info-circle"></i> Created: {{ menu.created_at|date:"F d, Y" }}</small></p>
+                <p><small><i class="fas fa-paint-brush"></i> Template: {{ menu.template.display_name }}</small></p>
+            </div>
+        </div>
+        
+        <!-- Menu Preview -->
+        <div class="menu-preview" id="menuPreview">
+            <!-- Menu content will be dynamically updated -->
+            <h2 class="menu-title">{{ menu.title }}</h2>
+            {% if menu.restaurant_name %}
+            <p class="restaurant-name">{{ menu.restaurant_name }}</p>
+            {% endif %}
+            
+            {% for category in categories %}
+            <div class="category-section">
+                <h3 class="category-title">{{ category.name }}</h3>
+                
+                {% for item in category.items.all %}
+                <div class="menu-item">
+                    <div class="item-info">
+                        <div class="item-name">{{ item.name }}</div>
+                        {% if item.description %}
+                        <div class="item-description">{{ item.description }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="item-price">${{ item.price }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            
+            <div style="text-align: center; margin-top: 50px; padding-top: 30px; border-top: 1px dashed rgba(0,0,0,0.1);">
+                <p><i>Created with Smart Menu Creator</i></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Share menu function
+    function shareMenu() {
+        if (navigator.share) {
+            navigator.share({
+                title: '{{ menu.title }}',
+                text: 'Check out this menu created with Smart Menu Creator!',
+                url: window.location.href,
+            })
+            .then(() => console.log('Shared successfully'))
+            .catch((error) => console.log('Error sharing:', error));
+        } else {
+            // Fallback: Copy URL to clipboard
+            navigator.clipboard.writeText(window.location.href)
+                .then(() => alert('Link copied to clipboard!'))
+                .catch(() => alert('Please copy the URL manually: ' + window.location.href));
+        }
+    }
+    
+    // Color change functions
+    function changeColor(type, color) {
+        // Update active state
+        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        // Update preview
+        if (type === 'bg_color') {
+            document.querySelector('.menu-preview').style.backgroundColor = color;
+        } else if (type === 'text_color') {
+            document.querySelector('.menu-preview').style.color = color;
+            document.querySelectorAll('.menu-preview *').forEach(el => {
+                if (!el.classList.contains('category-title') && !el.classList.contains('item-price')) {
+                    el.style.color = color;
+                }
+            });
+        } else if (type === 'accent_color') {
+            document.querySelectorAll('.category-title, .item-price, .menu-title').forEach(el => {
+                el.style.color = color;
+            });
+        }
+        
+        // Save to server
+        fetch("{% url 'save_settings' menu.id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ [type]: color })
+        });
+    }
+    
+    function applyPreset(bg, text, accent) {
+        // Update all colors at once
+        document.querySelector('.menu-preview').style.backgroundColor = bg;
+        document.querySelector('.menu-preview').style.color = text;
+        
+        document.querySelectorAll('.category-title, .item-price, .menu-title').forEach(el => {
+            el.style.color = accent;
+        });
+        
+        // Update color pickers
+        document.querySelectorAll('.color-option')[0].style.background = bg;
+        document.querySelectorAll('.color-option')[1].style.background = text;
+        document.querySelectorAll('.color-option')[2].style.background = accent;
+        
+        // Save to server
+        fetch("{% url 'save_settings' menu.id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                bg_color: bg,
+                text_color: text,
+                accent_color: accent
+            })
+        });
+    }
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+
+</body>
+</html>

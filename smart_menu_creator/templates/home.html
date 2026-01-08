@@ -1,0 +1,191 @@
+<!-- templates/home.html -->
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Menu Creator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&family=Georgia&family=Helvetica+Neue&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; }
+        
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .hero h1 { font-size: 3.5rem; margin-bottom: 20px; }
+        .hero p { font-size: 1.2rem; max-width: 600px; margin: 0 auto 40px; }
+        
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 50px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .template-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .template-preview {
+            height: 200px;
+            background: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .template-info {
+            padding: 25px;
+        }
+        
+        .template-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .template-desc {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .color-dot {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .select-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .select-btn:hover {
+            background: #45a049;
+        }
+        
+        .saved-menus {
+            padding: 50px 5%;
+            background: #f1f3f4;
+        }
+        
+        .saved-menus h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Create Stunning Menus in Minutes</h1>
+    <p>Choose from professionally designed templates. Customize colors, layout, and styles. Download as PDF.</p>
+</section>
+
+<!-- Template Selection -->
+<section class="templates-grid">
+    {% for template in templates %}
+    <div class="template-card" 
+         style="--bg-color: {{ template.default_bg_color }}">
+        
+        <!-- Preview Area -->
+        <div class="template-preview" 
+             style="background: {{ template.default_bg_color }};
+                    font-family: {{ template.default_font }};
+                    color: {{ template.default_text_color }};
+                    padding: 20px;">
+            
+            <!-- Template Preview Design -->
+            <div style="position: absolute; top: 20px; left: 20px; right: 20px;">
+                <div style="height: 4px; background: {{ template.default_accent_color }}; margin-bottom: 15px;"></div>
+                <h3 style="margin: 0; font-size: 18px;">Sample Menu</h3>
+                <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <span>Item Name</span>
+                    <span style="color: {{ template.default_accent_color }};">$12.99</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                    <span>Another Item</span>
+                    <span style="color: {{ template.default_accent_color }};">$15.99</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Template Info -->
+        <div class="template-info">
+            <h3 class="template-name">{{ template.display_name }}</h3>
+            <p class="template-desc">{{ template.description }}</p>
+            
+            <div class="color-palette">
+                <div class="color-dot" style="background: {{ template.default_bg_color }}"></div>
+                <div class="color-dot" style="background: {{ template.default_text_color }}"></div>
+                <div class="color-dot" style="background: {{ template.default_accent_color }}"></div>
+            </div>
+            
+            <button class="select-btn" onclick="window.location.href='{% url 'editor' template.id %}'">
+                Select Template
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<!-- Saved Menus Section -->
+<section class="saved-menus">
+    <h2>Your Saved Menus</h2>
+    {% if saved_menus %}
+    <div class="templates-grid">
+        {% for menu in saved_menus %}
+        <div class="template-card">
+            <div class="template-preview" style="background: {{ menu.bg_color }}; padding: 20px;">
+                <h3 style="color: {{ menu.text_color }}; margin: 0;">{{ menu.title }}</h3>
+                <p style="color: {{ menu.accent_color }}; margin-top: 10px;">{{ menu.template.display_name }}</p>
+            </div>
+            <div class="template-info">
+                <p>Created: {{ menu.created_at|date:"M d, Y" }}</p>
+                <button onclick="window.location.href='{% url 'preview' menu.id %}'">
+                    View & Download
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #666;">No menus saved yet. Select a template to get started!</p>
+    {% endif %}
+</section>
+
+</body>
+</html>
